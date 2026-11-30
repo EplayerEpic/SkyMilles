@@ -43,7 +43,7 @@
     <tbody>
       <c:forEach var="cliente" items="${clientes}">
         <tr>
-          <td><span class="chip">${cliente.cliCodigo}</span><c:if test="${inativos[cliente.cliCodigo]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${cliente.cliCodigo}</span><c:if test="${inativos[cliente.cliCodigo]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="cliente"><input type="hidden" name="codigo" value="${cliente.cliCodigo}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${cliente.cliNome}</td>
           <td>${cliente.cliEndereco}</td>
           <td>${cliente.cliCPF}</td>

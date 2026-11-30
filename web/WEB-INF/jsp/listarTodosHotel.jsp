@@ -43,7 +43,7 @@
     <tbody>
       <c:forEach var="hotel" items="${hoteis}">
         <tr>
-          <td><span class="chip">${hotel.codHotel}</span><c:if test="${inativos[hotel.codHotel]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${hotel.codHotel}</span><c:if test="${inativos[hotel.codHotel]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="hotel"><input type="hidden" name="codigo" value="${hotel.codHotel}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${hotel.CNPJ}</td>
           <td>${hotel.local}</td>
           <td>${hotel.endereco}</td>

@@ -40,7 +40,7 @@
     <tbody>
       <c:forEach var="cidade" items="${cidades}">
         <tr>
-          <td><span class="chip">${cidade.codCidade}</span><c:if test="${inativos[cidade.codCidade]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${cidade.codCidade}</span><c:if test="${inativos[cidade.codCidade]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="cidade"><input type="hidden" name="codigo" value="${cidade.codCidade}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${cidade.nomeCidade}</td>
           <td>${cidade.estado}</td>
           <td>${cidade.ddd}</td>

@@ -177,7 +177,7 @@ public class UsuarioModelo {
     /**
      * Botão "apagar todos os usuários". Como não existe DELETE no sistema (o banco
      * bloqueia por trigger), desativa todos os usuários ativos (status = 0).
-     * Dá para reativar um a um na tela Alterar Usuário.
+     * Dá para reativar um a um na lista de usuários (filtro Inativos > botão Reativar).
      * Retorna quantos foram desativados, ou -1 em caso de erro.
      */
     public int desativarTodosUsuarios() {

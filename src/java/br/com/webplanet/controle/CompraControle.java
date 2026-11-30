@@ -143,14 +143,12 @@ public class CompraControle {
 
     // ===================== ALTERAR =====================
     @RequestMapping(value = "/alterarCompra", method = RequestMethod.GET)
-    public String alterarCompra(Model modelo) {
-        modelo.addAttribute("webConsultarCompras", paraAlterarCompra());
+    public String alterarCompra() {
         return "alterarCompra";
     }
 
     @RequestMapping(value = "/alterarCompra", method = RequestMethod.POST)
     public String alterarCompra(@ModelAttribute("compra") Compra com, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarCompras", paraAlterarCompra());
         if (bindingResult.hasErrors()) {
             return "alterarCompra";
         }
@@ -206,12 +204,5 @@ public class CompraControle {
             }
         }
         return "removerCompra";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarCompra() {
-        CompraModelo m = new CompraModelo();
-        return StatusUtils.mapaSelect(m::consultarCompra, m::consultarCompraInativa, Compra::getCodCompra,
-                x -> "Compra " + x.getCodCompra() + " - " + x.getDataCompra());
     }
 }

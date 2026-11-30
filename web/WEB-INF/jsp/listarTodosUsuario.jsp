@@ -31,7 +31,7 @@
     <tbody>
       <c:forEach var="usuario" items="${usuarios}">
         <tr>
-          <td><span class="chip">${usuario.usuCodigo}</span><c:if test="${inativos[usuario.usuCodigo]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${usuario.usuCodigo}</span><c:if test="${inativos[usuario.usuCodigo]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="usuario"><input type="hidden" name="codigo" value="${usuario.usuCodigo}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td><span class="user"><span class="avatar" aria-hidden="true">${fn:toUpperCase(fn:substring(usuario.usuLogin,0,1))}</span>${usuario.usuLogin}</span></td>
           <td class="suave">${usuario.usuEmail}</td>
           <td>${empty usuario.usuCliente.cliNome ? '—' : usuario.usuCliente.cliNome}</td>

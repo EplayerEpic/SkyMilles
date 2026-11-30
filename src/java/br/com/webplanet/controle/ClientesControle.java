@@ -115,14 +115,11 @@ public class ClientesControle {
 
     @RequestMapping(value = "/alterarCliente", method = RequestMethod.GET)
     public ModelAndView alterarCliente() {
-        ModelAndView mv = new ModelAndView("alterarCliente", "cliente", new Clientes());
-        mv.addObject("webConsultaClientes", paraAlterarClientes());
-        return mv;
+        return new ModelAndView("alterarCliente", "cliente", new Clientes());
     }
 
     @RequestMapping(value = "/alterarCliente", method = RequestMethod.POST)
     public String alterarCliente(@ModelAttribute("cliente") Clientes est, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultaClientes", paraAlterarClientes());
         if (bindingResult.hasErrors()) {
             return "alterarCliente";
         }
@@ -174,12 +171,5 @@ public class ClientesControle {
             }
         }
         return "removerCliente";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarClientes() {
-        ClientesModelo m = new ClientesModelo();
-        return StatusUtils.mapaSelect(m::consultarClientes, m::consultarClientesInativos, Clientes::getCliCodigo,
-                x -> x.getCliNome());
     }
 }

@@ -6,8 +6,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import org.springframework.web.servlet.ModelAndView;
@@ -23,7 +21,7 @@ public class StatusUtils {
     public static final String INATIVOS = "inativos";
     public static final String TODOS = "todos";
 
-    
+    /** Qualquer valor desconhecido vira "ativos" (comportamento original das telas). */
     public static String normalizar(String filtro) {
         if (INATIVOS.equals(filtro) || TODOS.equals(filtro)) {
             return filtro;
@@ -31,6 +29,12 @@ public class StatusUtils {
         return ATIVOS;
     }
 
+    /**
+     * Monta a lista da tela conforme o filtro (?status=ativos|inativos|todos) e
+     * registra no ModelAndView: a lista (com o nome pedido), "filtroStatus" e o
+     * mapa "inativos" (código -> true) usado para marcar as linhas inativas.
+     * Só consulta o banco para o que o filtro precisa.
+     */
     public static <T> void aplicar(ModelAndView mv, String nomeLista, String status,
             Supplier<? extends List<T>> ativos, Supplier<? extends List<T>> inativos,
             ToIntFunction<T> codigo) {
@@ -52,18 +56,5 @@ public class StatusUtils {
         mv.addObject(nomeLista, resultado);
         mv.addObject("filtroStatus", filtro);
         mv.addObject("inativos", marcaInativos);
-    }
-
-    public static <T> Map<Integer, String> mapaSelect(Supplier<? extends List<T>> ativos,
-            Supplier<? extends List<T>> inativos, ToIntFunction<T> codigo,
-            Function<T, String> rotulo) {
-        Map<Integer, String> map = new TreeMap<>();
-        for (T t : ativos.get()) {
-            map.put(codigo.applyAsInt(t), rotulo.apply(t));
-        }
-        for (T t : inativos.get()) {
-            map.put(codigo.applyAsInt(t), rotulo.apply(t) + " (inativo)");
-        }
-        return map;
     }
 }

@@ -138,14 +138,12 @@ public class PacoteControle {
 
     // ===================== ALTERAR =====================
     @RequestMapping(value = "/alterarPacote", method = RequestMethod.GET)
-    public String alterarPacote(Model modelo) {
-        modelo.addAttribute("webConsultarPacotes", paraAlterarPacote());
+    public String alterarPacote() {
         return "alterarPacote";
     }
 
     @RequestMapping(value = "/alterarPacote", method = RequestMethod.POST)
     public String alterarPacote(@ModelAttribute("pacote") Pacote pack, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarPacotes", paraAlterarPacote());
         if (bindingResult.hasErrors()) {
             return "alterarPacote";
         }
@@ -203,12 +201,5 @@ public class PacoteControle {
             }
         }
         return "removerPacote";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarPacote() {
-        PacoteModelo m = new PacoteModelo();
-        return StatusUtils.mapaSelect(m::consultarPacotes, m::consultarPacotesInativos, Pacote::getCodPacote,
-                x -> "Pacote " + x.getCodPacote() + " - R$" + x.getValorPacote());
     }
 }

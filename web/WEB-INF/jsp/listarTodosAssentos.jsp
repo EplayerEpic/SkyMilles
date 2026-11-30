@@ -45,7 +45,7 @@
     <tbody>
       <c:forEach var="assento" items="${assentos}">
         <tr>
-          <td><span class="chip">${assento.codAssento}</span><c:if test="${inativos[assento.codAssento]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${assento.codAssento}</span><c:if test="${inativos[assento.codAssento]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="assento"><input type="hidden" name="codigo" value="${assento.codAssento}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${assento.numBilhete}</td>
           <td>${fn:substring(assento.dataEmissao,8,10)}/${fn:substring(assento.dataEmissao,5,7)}/${fn:substring(assento.dataEmissao,0,4)}</td>
           <td>${assento.classe}</td>

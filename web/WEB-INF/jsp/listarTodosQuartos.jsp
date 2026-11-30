@@ -44,7 +44,7 @@
     <tbody>
       <c:forEach var="quarto" items="${quartos}">
         <tr>
-          <td><span class="chip">${quarto.codQuarto}</span><c:if test="${inativos[quarto.codQuarto]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${quarto.codQuarto}</span><c:if test="${inativos[quarto.codQuarto]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="quarto"><input type="hidden" name="codigo" value="${quarto.codQuarto}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td class="num"><fmt:formatNumber value="${quarto.valorReserva}" type="currency"/></td>
           <td>${quarto.localSaida}</td>
           <td class="seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></td>
