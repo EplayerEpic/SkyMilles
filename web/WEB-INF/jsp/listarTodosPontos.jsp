@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuPonto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de pontos turísticos</h1><span class="count">${fn:length(pontos)} ${fn:length(pontos) == 1 ? 'ponto' : 'pontos'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -39,7 +40,7 @@
     <tbody>
       <c:forEach var="ponto" items="${pontos}">
         <tr>
-          <td><span class="chip">${ponto.codPonto}</span></td>
+          <td><span class="chip">${ponto.codPonto}</span><c:if test="${inativos[ponto.codPonto]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${ponto.descricao}</td>
           <td>${ponto.endereco}</td>
           <c:choose>

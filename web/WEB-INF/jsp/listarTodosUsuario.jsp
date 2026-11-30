@@ -24,13 +24,14 @@
 <main class="panel narrow">
   <a class="back" href="${pageContext.request.contextPath}/menuUsuario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de usuários</h1><span class="count">${fn:length(usuarios)} ${fn:length(usuarios) == 1 ? 'usuário' : 'usuários'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead><tr><th>Código</th><th>Login</th><th>E-mail</th><th>Cliente</th></tr></thead>
     <tbody>
       <c:forEach var="usuario" items="${usuarios}">
         <tr>
-          <td><span class="chip">${usuario.usuCodigo}</span></td>
+          <td><span class="chip">${usuario.usuCodigo}</span><c:if test="${inativos[usuario.usuCodigo]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td><span class="user"><span class="avatar" aria-hidden="true">${fn:toUpperCase(fn:substring(usuario.usuLogin,0,1))}</span>${usuario.usuLogin}</span></td>
           <td class="suave">${usuario.usuEmail}</td>
           <td>${empty usuario.usuCliente.cliNome ? '—' : usuario.usuCliente.cliNome}</td>

@@ -59,6 +59,20 @@
         <div class="erro">${mensagem}</div>
     <% } %>
 
+    <form method="POST" action="${pageContext.request.contextPath}/removerTodosUsuarios"
+          onsubmit="return confirm('Isso desativa TODOS os usuários ativos (status = 0). Continuar?');">
+        <fieldset>
+            <legend>Zona de perigo</legend>
+            <div class="input-group">
+                <label for="confirmacao">Digite APAGAR para confirmar</label>
+                <input type="text" id="confirmacao" name="confirmacao" autocomplete="off" required placeholder="APAGAR">
+            </div>
+            <div class="footer">
+                <button type="submit" class="btn-remover">Apagar todos os usuários</button>
+            </div>
+        </fieldset>
+    </form>
+
     <p class="footer"><a href="${pageContext.request.contextPath}/menuUsuario">Voltar</a></p>
 </div>
 </body>

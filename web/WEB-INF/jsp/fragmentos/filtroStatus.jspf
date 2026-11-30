@@ -1,0 +1,6 @@
+<%-- Filtro de situação das listagens. Usa o atributo "filtroStatus" (ativos | inativos | todos). --%>
+<nav class="filtro-status" aria-label="Filtrar por situação">
+  <a href="?status=ativos" class="${filtroStatus == 'ativos' ? 'on' : ''}">Ativos</a>
+  <a href="?status=inativos" class="${filtroStatus == 'inativos' ? 'on' : ''}">Inativos</a>
+  <a href="?status=todos" class="${filtroStatus == 'todos' ? 'on' : ''}">Todos</a>
+</nav>

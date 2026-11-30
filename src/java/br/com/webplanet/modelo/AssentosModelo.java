@@ -131,7 +131,7 @@ public class AssentosModelo {
             Connection conn = new ConexaoMySQLSky().conectar();
             String sql = "UPDATE assento SET "
                     + "num_bilhete = ?, data_emissao = ?, _classe = ?, "
-                    + "valor_ass = ?, _status = ?, "
+                    + "valor_ass = ?, _status = ?, status = 1, "
                     + "cod_destino = ?, cod_local_partida = ?, cod_voo = ? "
                     + "WHERE cod_assento = ?";
             PreparedStatement stm = conn.prepareStatement(sql);

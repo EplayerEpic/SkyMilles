@@ -4,6 +4,8 @@
  */
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Cidade;
 import br.com.webplanet.modelo.CidadeModelo;
 import java.util.ArrayList;
@@ -46,16 +48,16 @@ public class CidadeControle {
 
     @RequestMapping(value = "/alterarCidade", method = RequestMethod.GET)
     public ModelAndView alterarCidade() {
-        return new ModelAndView("alterarCidade", "cidade", new Cidade());
+        ModelAndView mv = new ModelAndView("alterarCidade", "cidade", new Cidade());
+        mv.addObject("webConsultarCidades", paraAlterarCidade());
+        return mv;
     }
 
     @RequestMapping(value = "/listarTodasC", method = RequestMethod.GET)
-    public ModelAndView listarTodasC() {
-        CidadeModelo Cidm = new CidadeModelo();
-        System.out.println("AQUI");
-        ArrayList<Cidade> listaC = Cidm.consultarCidades();
+    public ModelAndView listarTodasC(@RequestParam(value = "status", required = false) String status) {
+        CidadeModelo m = new CidadeModelo();
         ModelAndView mv = new ModelAndView("listarTodasC");
-        mv.addObject("cidades", listaC);
+        StatusUtils.aplicar(mv, "cidades", status, m::consultarCidades, m::consultarCidadesInativas, Cidade::getCodCidade);
         return mv;
     }
 
@@ -121,6 +123,7 @@ public class CidadeControle {
      */
     @RequestMapping(value = "/alterarCidade", method = RequestMethod.POST)
     public String alterarCidade(@ModelAttribute("cidade") Cidade est, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarCidades", paraAlterarCidade());
         if (bindingResult.hasErrors()) {
             return "alterarCidade";
         }
@@ -167,5 +170,12 @@ public class CidadeControle {
             }
         }
         return "removerCidade";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarCidade() {
+        CidadeModelo m = new CidadeModelo();
+        return StatusUtils.mapaSelect(m::consultarCidades, m::consultarCidadesInativas, Cidade::getCodCidade,
+                x -> x.getNomeCidade());
     }
 }

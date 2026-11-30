@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuCompra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de compras</h1><span class="count">${fn:length(compras)} ${fn:length(compras) == 1 ? 'compra' : 'compras'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -41,7 +42,7 @@
     <tbody>
       <c:forEach var="compra" items="${compras}">
         <tr>
-          <td><span class="chip">${compra.codCompra}</span></td>
+          <td><span class="chip">${compra.codCompra}</span><c:if test="${inativos[compra.codCompra]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${compra.formaPagamento}</td>
           <td class="num"><fmt:formatNumber value="${compra.valor}" type="currency"/></td>
           <td>${fn:substring(compra.dataCompra,8,10)}/${fn:substring(compra.dataCompra,5,7)}/${fn:substring(compra.dataCompra,0,4)}</td>

@@ -4,6 +4,8 @@
  */
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Clientes;
 import br.com.webplanet.modelo.ClientesModelo;
 import java.util.ArrayList;
@@ -48,12 +50,10 @@ public class ClientesControle {
     }
 
     @RequestMapping(value = "/listarTodos", method = RequestMethod.GET)
-    public ModelAndView listarTodos() {
-        ClientesModelo cm = new ClientesModelo();
-        ArrayList<Clientes> lista = cm.consultarClientes();
+    public ModelAndView listarTodos(@RequestParam(value = "status", required = false) String status) {
+        ClientesModelo m = new ClientesModelo();
         ModelAndView mv = new ModelAndView("listarTodos");
-        mv.addObject("clientes", lista);
-
+        StatusUtils.aplicar(mv, "clientes", status, m::consultarClientes, m::consultarClientesInativos, Clientes::getCliCodigo);
         return mv;
     }
 
@@ -115,11 +115,14 @@ public class ClientesControle {
 
     @RequestMapping(value = "/alterarCliente", method = RequestMethod.GET)
     public ModelAndView alterarCliente() {
-        return new ModelAndView("alterarCliente", "cliente", new Clientes());
+        ModelAndView mv = new ModelAndView("alterarCliente", "cliente", new Clientes());
+        mv.addObject("webConsultaClientes", paraAlterarClientes());
+        return mv;
     }
 
     @RequestMapping(value = "/alterarCliente", method = RequestMethod.POST)
     public String alterarCliente(@ModelAttribute("cliente") Clientes est, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultaClientes", paraAlterarClientes());
         if (bindingResult.hasErrors()) {
             return "alterarCliente";
         }
@@ -171,5 +174,12 @@ public class ClientesControle {
             }
         }
         return "removerCliente";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarClientes() {
+        ClientesModelo m = new ClientesModelo();
+        return StatusUtils.mapaSelect(m::consultarClientes, m::consultarClientesInativos, Clientes::getCliCodigo,
+                x -> x.getCliNome());
     }
 }

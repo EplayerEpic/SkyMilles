@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuAssento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de assentos</h1><span class="count">${fn:length(assentos)} ${fn:length(assentos) == 1 ? 'assento' : 'assentos'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -44,7 +45,7 @@
     <tbody>
       <c:forEach var="assento" items="${assentos}">
         <tr>
-          <td><span class="chip">${assento.codAssento}</span></td>
+          <td><span class="chip">${assento.codAssento}</span><c:if test="${inativos[assento.codAssento]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${assento.numBilhete}</td>
           <td>${fn:substring(assento.dataEmissao,8,10)}/${fn:substring(assento.dataEmissao,5,7)}/${fn:substring(assento.dataEmissao,0,4)}</td>
           <td>${assento.classe}</td>

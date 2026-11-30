@@ -4,6 +4,8 @@
  */
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Clientes;
 import br.com.webplanet.daos.Compra;
 import br.com.webplanet.daos.Pacote;
@@ -78,11 +80,10 @@ public class CompraControle {
 
     // ===================== LISTAR TODOS =====================
     @RequestMapping(value = "/listarTodasCompras", method = RequestMethod.GET)
-    public ModelAndView listarTodasCompras() {
-        CompraModelo comM = new CompraModelo();
-        ArrayList<Compra> listaCompras = comM.consultarCompra();
+    public ModelAndView listarTodasCompras(@RequestParam(value = "status", required = false) String status) {
+        CompraModelo m = new CompraModelo();
         ModelAndView mv = new ModelAndView("listarTodasCompras");
-        mv.addObject("compras", listaCompras);
+        StatusUtils.aplicar(mv, "compras", status, m::consultarCompra, m::consultarCompraInativa, Compra::getCodCompra);
         return mv;
     }
 
@@ -142,12 +143,14 @@ public class CompraControle {
 
     // ===================== ALTERAR =====================
     @RequestMapping(value = "/alterarCompra", method = RequestMethod.GET)
-    public String alterarCompra() {
+    public String alterarCompra(Model modelo) {
+        modelo.addAttribute("webConsultarCompras", paraAlterarCompra());
         return "alterarCompra";
     }
 
     @RequestMapping(value = "/alterarCompra", method = RequestMethod.POST)
     public String alterarCompra(@ModelAttribute("compra") Compra com, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarCompras", paraAlterarCompra());
         if (bindingResult.hasErrors()) {
             return "alterarCompra";
         }
@@ -203,5 +206,12 @@ public class CompraControle {
             }
         }
         return "removerCompra";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarCompra() {
+        CompraModelo m = new CompraModelo();
+        return StatusUtils.mapaSelect(m::consultarCompra, m::consultarCompraInativa, Compra::getCodCompra,
+                x -> "Compra " + x.getCodCompra() + " - " + x.getDataCompra());
     }
 }

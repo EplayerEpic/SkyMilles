@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuPacote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de pacotes</h1><span class="count">${fn:length(pacotes)} ${fn:length(pacotes) == 1 ? 'pacote' : 'pacotes'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -39,7 +40,7 @@
     <tbody>
       <c:forEach var="pacote" items="${pacotes}">
         <tr>
-          <td><span class="chip">${pacote.codPacote}</span></td>
+          <td><span class="chip">${pacote.codPacote}</span><c:if test="${inativos[pacote.codPacote]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td class="num"><fmt:formatNumber value="${pacote.valorPacote}" type="currency"/></td>
           <c:choose>
             <c:when test="${empty pacote.quarto}"><td class="suave">—</td></c:when>

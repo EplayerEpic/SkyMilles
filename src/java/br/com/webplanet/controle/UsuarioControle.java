@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Clientes;
 import br.com.webplanet.daos.Usuario;
 import br.com.webplanet.modelo.ClientesModelo;
@@ -55,11 +56,10 @@ public class UsuarioControle {
     }
 
     @RequestMapping(value = "/listarTodosUsuario", method = RequestMethod.GET)
-    public ModelAndView listarTodosUsuario() {
-        UsuarioModelo usuM = new UsuarioModelo();
-        ArrayList<Usuario> listaU = usuM.consultarUsuarios();
+    public ModelAndView listarTodosUsuario(@RequestParam(value = "status", required = false) String status) {
+        UsuarioModelo m = new UsuarioModelo();
         ModelAndView mv = new ModelAndView("listarTodosUsuario");
-        mv.addObject("usuarios", listaU);
+        StatusUtils.aplicar(mv, "usuarios", status, m::consultarUsuarios, m::consultarUsuariosInativos, Usuario::getUsuCodigo);
         return mv;
     }
 
@@ -114,37 +114,62 @@ public class UsuarioControle {
     }
 
     @RequestMapping(value = "/alterarUsuario", method = RequestMethod.GET)
-    public String alterarUsuario() {
+    public String alterarUsuario(Model modelo) {
+        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
         return "alterarUsuario";
     }
 
     @RequestMapping(value = "/alterarUsuario", method = RequestMethod.POST)
-    public String alterarUsuario(@ModelAttribute("usuario") Usuario u, BindingResult bindingResult, Model modelo) {
-        if (bindingResult.hasErrors()) {
-            return "alterarUsuario";
-        }
+public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
+                             BindingResult bindingResult,
+                             Model modelo) {
+        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
 
-        UsuarioModelo usuM = new UsuarioModelo();
-        Usuario usuarioSelecionado = usuM.consultarUsuarioCodigo(u.getUsuCodigo());
+    UsuarioModelo usuM = new UsuarioModelo();
 
-        if (u.getUsuLogin() != null && !u.getUsuLogin().trim().isEmpty()
-                && u.getUsuSenha() != null && !u.getUsuSenha().trim().isEmpty()
-                && u.getUsuEmail() != null && !u.getUsuEmail().trim().isEmpty()
-                && u.getUsuCliente() != null && u.getUsuCliente().getCliCodigo() > 0) {
+    Usuario usuarioSelecionado = usuM.consultarUsuarioCodigo(u.getUsuCodigo());
 
-            u.setStatus(1);
-            usuM.alterarUsuario(u);
+    // Se acabou de selecionar um usuário, carrega os dados dele na tela
+    if (usuarioSelecionado != null &&
+        (u.getUsuLogin() == null || u.getUsuLogin().trim().isEmpty())) {
 
-            Usuario vazio = new Usuario();
-            vazio.setUsuCliente(new Clientes());
-            modelo.addAttribute("usuario", vazio);
-            modelo.addAttribute("mensagem", "Usuário alterado com sucesso!");
-        } else {
-            modelo.addAttribute("usuario", usuarioSelecionado != null ? usuarioSelecionado : u);
-        }
-
+        modelo.addAttribute("usuario", usuarioSelecionado);
         return "alterarUsuario";
     }
+
+    if (bindingResult.hasErrors()) {
+        modelo.addAttribute("usuario", u);
+        return "alterarUsuario";
+    }
+
+    if (u.getUsuLogin() != null && !u.getUsuLogin().trim().isEmpty()
+            && u.getUsuEmail() != null && !u.getUsuEmail().trim().isEmpty()
+            && u.getUsuCliente() != null
+            && u.getUsuCliente().getCliCodigo() > 0) {
+
+        // Se não digitou uma nova senha, mantém a atual
+        if (u.getUsuSenha() == null || u.getUsuSenha().trim().isEmpty()) {
+            if (usuarioSelecionado != null) {
+                u.setUsuSenha(usuarioSelecionado.getUsuSenha());
+            }
+        }
+
+        u.setStatus(1);
+        usuM.alterarUsuario(u);
+
+        Usuario vazio = new Usuario();
+        vazio.setUsuCliente(new Clientes());
+
+        modelo.addAttribute("usuario", vazio);
+        modelo.addAttribute("mensagem", "Usuário alterado com sucesso!");
+
+    } else {
+        modelo.addAttribute("usuario",
+                usuarioSelecionado != null ? usuarioSelecionado : u);
+    }
+
+    return "alterarUsuario";
+}
 
     @RequestMapping(value = "/removerUsuario", method = RequestMethod.GET)
     public String removerUsuario() {
@@ -175,5 +200,39 @@ public class UsuarioControle {
             }
         }
         return "removerUsuario";
+    }
+
+    /**
+     * Botão "Apagar todos os usuários". O banco bloqueia DELETE (trigger), então
+     * o padrão do sistema é desativar: todos os usuários ativos recebem status = 0
+     * e podem ser reativados um a um em Alterar Usuário.
+     * Exige digitar APAGAR para confirmar (além do confirm() do navegador).
+     */
+    @org.springframework.web.bind.annotation.PostMapping("/removerTodosUsuarios")
+    public String removerTodosUsuarios(
+            @RequestParam(value = "confirmacao", required = false) String confirmacao,
+            Model modelo) {
+        if (confirmacao == null || !"APAGAR".equalsIgnoreCase(confirmacao.trim())) {
+            modelo.addAttribute("erro", "Confirmação inválida. Digite APAGAR para desativar todos os usuários.");
+        } else {
+            int total = new UsuarioModelo().desativarTodosUsuarios();
+            if (total < 0) {
+                modelo.addAttribute("erro", "Não foi possível desativar os usuários. Veja o log do servidor.");
+            } else if (total == 0) {
+                modelo.addAttribute("erro", "Não há usuários ativos para desativar.");
+            } else {
+                modelo.addAttribute("aviso", total + (total == 1 ? " usuário foi desativado" : " usuários foram desativados")
+                        + " (status = 0). Nada é deletado de verdade: para reativar, use Alterar Usuário.");
+            }
+        }
+        modelo.addAttribute("webConsultarUsuarios", consultarUsuariosMap());   // atualiza o select
+        return "removerUsuario";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarUsuario() {
+        UsuarioModelo m = new UsuarioModelo();
+        return StatusUtils.mapaSelect(m::consultarUsuarios, m::consultarUsuariosInativos, Usuario::getUsuCodigo,
+                x -> "Usuário " + x.getUsuCodigo() + " - " + x.getUsuLogin());
     }
 }

@@ -100,7 +100,7 @@ public class CidadeModelo {
     public String alterarCidade(Cidade c) {
         try {
             Connection conn = new ConexaoMySQLSky().conectar();
-            String sql = "UPDATE cidade SET ddd=?, estado=?, nome_cidade=? WHERE cod_cidade=?";
+            String sql = "UPDATE cidade SET ddd=?, estado=?, nome_cidade=?, status=1 WHERE cod_cidade=?";
             PreparedStatement stm = conn.prepareStatement(sql);
 
             stm.setString(1, c.getDdd());

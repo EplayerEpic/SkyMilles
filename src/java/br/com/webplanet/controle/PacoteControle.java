@@ -4,6 +4,8 @@
  */
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Assentos;
 import br.com.webplanet.daos.Pacote;
 import br.com.webplanet.daos.Quarto;
@@ -75,11 +77,10 @@ public class PacoteControle {
 
     // ===================== LISTAR TODOS =====================
     @RequestMapping(value = "/listarTodasP", method = RequestMethod.GET)
-    public ModelAndView listarTodasP() {
-        PacoteModelo pacM = new PacoteModelo();
-        ArrayList<Pacote> listaP = pacM.consultarPacotes();
+    public ModelAndView listarTodasP(@RequestParam(value = "status", required = false) String status) {
+        PacoteModelo m = new PacoteModelo();
         ModelAndView mv = new ModelAndView("listarTodasP");
-        mv.addObject("pacotes", listaP);
+        StatusUtils.aplicar(mv, "pacotes", status, m::consultarPacotes, m::consultarPacotesInativos, Pacote::getCodPacote);
         return mv;
     }
 
@@ -137,12 +138,14 @@ public class PacoteControle {
 
     // ===================== ALTERAR =====================
     @RequestMapping(value = "/alterarPacote", method = RequestMethod.GET)
-    public String alterarPacote() {
+    public String alterarPacote(Model modelo) {
+        modelo.addAttribute("webConsultarPacotes", paraAlterarPacote());
         return "alterarPacote";
     }
 
     @RequestMapping(value = "/alterarPacote", method = RequestMethod.POST)
     public String alterarPacote(@ModelAttribute("pacote") Pacote pack, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarPacotes", paraAlterarPacote());
         if (bindingResult.hasErrors()) {
             return "alterarPacote";
         }
@@ -200,5 +203,12 @@ public class PacoteControle {
             }
         }
         return "removerPacote";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarPacote() {
+        PacoteModelo m = new PacoteModelo();
+        return StatusUtils.mapaSelect(m::consultarPacotes, m::consultarPacotesInativos, Pacote::getCodPacote,
+                x -> "Pacote " + x.getCodPacote() + " - R$" + x.getValorPacote());
     }
 }
