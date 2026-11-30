@@ -48,9 +48,7 @@ public class CidadeControle {
 
     @RequestMapping(value = "/alterarCidade", method = RequestMethod.GET)
     public ModelAndView alterarCidade() {
-        ModelAndView mv = new ModelAndView("alterarCidade", "cidade", new Cidade());
-        mv.addObject("webConsultarCidades", paraAlterarCidade());
-        return mv;
+        return new ModelAndView("alterarCidade", "cidade", new Cidade());
     }
 
     @RequestMapping(value = "/listarTodasC", method = RequestMethod.GET)
@@ -123,7 +121,6 @@ public class CidadeControle {
      */
     @RequestMapping(value = "/alterarCidade", method = RequestMethod.POST)
     public String alterarCidade(@ModelAttribute("cidade") Cidade est, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarCidades", paraAlterarCidade());
         if (bindingResult.hasErrors()) {
             return "alterarCidade";
         }
@@ -170,12 +167,5 @@ public class CidadeControle {
             }
         }
         return "removerCidade";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarCidade() {
-        CidadeModelo m = new CidadeModelo();
-        return StatusUtils.mapaSelect(m::consultarCidades, m::consultarCidadesInativas, Cidade::getCodCidade,
-                x -> x.getNomeCidade());
     }
 }

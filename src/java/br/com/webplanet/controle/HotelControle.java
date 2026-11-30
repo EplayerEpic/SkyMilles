@@ -117,14 +117,12 @@ public class HotelControle {
     }
 
     @RequestMapping(value = "/alterarHotel", method = RequestMethod.GET)
-    public String alterarHotel(Model modelo) {
-        modelo.addAttribute("webConsultarHoteis", paraAlterarHotel());
+    public String alterarHotel() {
         return "alterarHotel";
     }
 
     @RequestMapping(value = "/alterarHotel", method = RequestMethod.POST)
     public String alterarHotel(@ModelAttribute("hotel") Hotel h, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarHoteis", paraAlterarHotel());
         if (bindingResult.hasErrors()) {
             return "alterarHotel";
         }
@@ -180,12 +178,5 @@ public class HotelControle {
             }
         }
         return "removerHotel";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarHotel() {
-        HotelModelo m = new HotelModelo();
-        return StatusUtils.mapaSelect(m::consultarHoteis, m::consultarHoteisInativos, Hotel::getCodHotel,
-                x -> x.getLocal());
     }
 }

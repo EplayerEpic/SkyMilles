@@ -42,7 +42,7 @@
     <tbody>
       <c:forEach var="compra" items="${compras}">
         <tr>
-          <td><span class="chip">${compra.codCompra}</span><c:if test="${inativos[compra.codCompra]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${compra.codCompra}</span><c:if test="${inativos[compra.codCompra]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="compra"><input type="hidden" name="codigo" value="${compra.codCompra}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${compra.formaPagamento}</td>
           <td class="num"><fmt:formatNumber value="${compra.valor}" type="currency"/></td>
           <td>${fn:substring(compra.dataCompra,8,10)}/${fn:substring(compra.dataCompra,5,7)}/${fn:substring(compra.dataCompra,0,4)}</td>

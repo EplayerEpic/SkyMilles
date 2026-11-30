@@ -119,14 +119,12 @@ public class QuartoControle {
     }
 
     @RequestMapping(value = "/alterarQuarto", method = RequestMethod.GET)
-    public String alterarQuarto(Model modelo) {
-        modelo.addAttribute("webConsultarQuartos", paraAlterarQuarto());
+    public String alterarQuarto() {
         return "alterarQuarto";
     }
 
     @RequestMapping(value = "/alterarQuarto", method = RequestMethod.POST)
     public String alterarQuarto(@ModelAttribute("quarto") Quarto q, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarQuartos", paraAlterarQuarto());
         if (bindingResult.hasErrors()) {
             return "alterarQuarto";
         }
@@ -184,12 +182,5 @@ public class QuartoControle {
             }
         }
         return "removerQuarto";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarQuarto() {
-        QuartoModelo m = new QuartoModelo();
-        return StatusUtils.mapaSelect(m::consultarQuartos, m::consultarQuartosInativos, Quarto::getCodQuarto,
-                x -> "Quarto " + x.getCodQuarto() + " - " + x.getLocalSaida() + " > " + x.getLocalChegada());
     }
 }

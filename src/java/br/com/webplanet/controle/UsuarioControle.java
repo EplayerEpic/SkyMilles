@@ -114,8 +114,7 @@ public class UsuarioControle {
     }
 
     @RequestMapping(value = "/alterarUsuario", method = RequestMethod.GET)
-    public String alterarUsuario(Model modelo) {
-        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
+    public String alterarUsuario() {
         return "alterarUsuario";
     }
 
@@ -123,7 +122,6 @@ public class UsuarioControle {
 public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
                              BindingResult bindingResult,
                              Model modelo) {
-        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
 
     UsuarioModelo usuM = new UsuarioModelo();
 
@@ -205,7 +203,7 @@ public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
     /**
      * Botão "Apagar todos os usuários". O banco bloqueia DELETE (trigger), então
      * o padrão do sistema é desativar: todos os usuários ativos recebem status = 0
-     * e podem ser reativados um a um em Alterar Usuário.
+     * e podem ser reativados um a um na lista de usuários (filtro Inativos > Reativar).
      * Exige digitar APAGAR para confirmar (além do confirm() do navegador).
      */
     @org.springframework.web.bind.annotation.PostMapping("/removerTodosUsuarios")
@@ -222,17 +220,10 @@ public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
                 modelo.addAttribute("erro", "Não há usuários ativos para desativar.");
             } else {
                 modelo.addAttribute("aviso", total + (total == 1 ? " usuário foi desativado" : " usuários foram desativados")
-                        + " (status = 0). Nada é deletado de verdade: para reativar, use Alterar Usuário.");
+                        + " (status = 0). Nada é deletado de verdade: para reativar, abra a lista de usuários, filtre por Inativos e clique em Reativar.");
             }
         }
         modelo.addAttribute("webConsultarUsuarios", consultarUsuariosMap());   // atualiza o select
         return "removerUsuario";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarUsuario() {
-        UsuarioModelo m = new UsuarioModelo();
-        return StatusUtils.mapaSelect(m::consultarUsuarios, m::consultarUsuariosInativos, Usuario::getUsuCodigo,
-                x -> "Usuário " + x.getUsuCodigo() + " - " + x.getUsuLogin());
     }
 }

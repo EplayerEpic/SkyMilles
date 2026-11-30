@@ -39,7 +39,7 @@
     <tbody>
       <c:forEach var="aeroporto" items="${aeroportos}">
         <tr>
-          <td><span class="chip">${aeroporto.codAeroporto}</span><c:if test="${inativos[aeroporto.codAeroporto]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${aeroporto.codAeroporto}</span><c:if test="${inativos[aeroporto.codAeroporto]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="aeroporto"><input type="hidden" name="codigo" value="${aeroporto.codAeroporto}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${aeroporto.nomeAero}</td>
           <c:choose>
             <c:when test="${empty aeroporto.cidade}"><td class="suave">—</td></c:when>

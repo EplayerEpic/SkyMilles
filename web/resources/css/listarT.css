@@ -134,3 +134,14 @@ td.seta svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2
 .badge-inativo{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(180,87,74,.14);
   color:var(--warm);font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){.filtro-status a{transition:none}}
+
+/* ===== Botão Reativar + mensagens ===== */
+.form-reativar{display:inline;margin:0 0 0 8px}
+.btn-reativar{font:inherit;font-size:.78rem;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--accent);
+  background:transparent;color:var(--accent);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.btn-reativar:hover{background:var(--accent);color:#fff}
+.btn-reativar:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg-status{flex:none;margin:0 0 14px;padding:10px 16px;border-radius:14px;font-weight:600;font-size:.92rem;border:1px solid}
+.msg-status.ok{background:rgba(46,125,90,.12);border-color:rgba(46,125,90,.45);color:#1f6b4a}
+.msg-status.erro{background:rgba(180,87,74,.12);border-color:rgba(180,87,74,.45);color:var(--warm)}
+@media (prefers-reduced-motion:reduce){.btn-reativar{transition:none}}

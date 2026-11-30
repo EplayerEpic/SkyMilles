@@ -143,14 +143,12 @@ public class AssentosControle {
     }
 
     @RequestMapping(value = "/alterarAssento", method = RequestMethod.GET)
-    public String alterarAssento(Model modelo) {
-        modelo.addAttribute("webConsultarAssentos", paraAlterarAssentos());
+    public String alterarAssento() {
         return "alterarAssento";
     }
 
     @RequestMapping(value = "/alterarAssento", method = RequestMethod.POST)
     public String alterarAssento(@ModelAttribute("assento") Assentos a, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarAssentos", paraAlterarAssentos());
         if (bindingResult.hasErrors()) {
             return "alterarAssento";
         }
@@ -210,12 +208,5 @@ public class AssentosControle {
             }
         }
         return "removerAssento";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarAssentos() {
-        AssentosModelo m = new AssentosModelo();
-        return StatusUtils.mapaSelect(m::consultarAssentos, m::consultarAssentosInativo, Assentos::getCodAssento,
-                x -> "Assento " + x.getCodAssento() + " - " + x.getClasse());
     }
 }

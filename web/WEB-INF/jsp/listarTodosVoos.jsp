@@ -31,7 +31,7 @@
     <tbody>
       <c:forEach var="voo" items="${voos}">
         <tr>
-          <td><span class="chip">${voo.codVoo}</span><c:if test="${inativos[voo.codVoo]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${voo.codVoo}</span><c:if test="${inativos[voo.codVoo]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="voo"><input type="hidden" name="codigo" value="${voo.codVoo}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <c:choose>
             <c:when test="${empty voo.numVoo}"><td class="num vazio">—</td></c:when>
             <c:otherwise><td class="num">${voo.numVoo}</td></c:otherwise>

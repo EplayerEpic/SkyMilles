@@ -114,14 +114,12 @@ public class PontoTuristicoControle {
     }
 
     @RequestMapping(value = "/alterarPonto", method = RequestMethod.GET)
-    public String alterarPonto(Model modelo) {
-        modelo.addAttribute("webConsultarPontos", paraAlterarPontoTuristico());
+    public String alterarPonto() {
         return "alterarPonto";
     }
 
     @RequestMapping(value = "/alterarPonto", method = RequestMethod.POST)
     public String alterarPonto(@ModelAttribute("ponto") PontoTuristico p, BindingResult bindingResult, Model modelo) {
-        modelo.addAttribute("webConsultarPontos", paraAlterarPontoTuristico());
         if (bindingResult.hasErrors()) {
             return "alterarPonto";
         }
@@ -176,12 +174,5 @@ public class PontoTuristicoControle {
             }
         }
         return "removerPonto";
-    }
-
-    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
-    private Map<Integer, String> paraAlterarPontoTuristico() {
-        PontoTuristicoModelo m = new PontoTuristicoModelo();
-        return StatusUtils.mapaSelect(m::consultarPontos, m::consultarPontosInativos, PontoTuristico::getCodPonto,
-                x -> "Ponto " + x.getCodPonto() + " - " + x.getDescricao());
     }
 }

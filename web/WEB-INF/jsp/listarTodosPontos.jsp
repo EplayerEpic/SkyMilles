@@ -40,7 +40,7 @@
     <tbody>
       <c:forEach var="ponto" items="${pontos}">
         <tr>
-          <td><span class="chip">${ponto.codPonto}</span><c:if test="${inativos[ponto.codPonto]}"><span class="badge-inativo">inativo</span></c:if></td>
+          <td><span class="chip">${ponto.codPonto}</span><c:if test="${inativos[ponto.codPonto]}"><span class="badge-inativo">inativo</span><form method="POST" action="${pageContext.request.contextPath}/reativar" class="form-reativar"><input type="hidden" name="entidade" value="ponto"><input type="hidden" name="codigo" value="${ponto.codPonto}"><input type="hidden" name="status" value="${filtroStatus}"><button type="submit" class="btn-reativar" title="Voltar este registro para ativo">Reativar</button></form></c:if></td>
           <td>${ponto.descricao}</td>
           <td>${ponto.endereco}</td>
           <c:choose>
