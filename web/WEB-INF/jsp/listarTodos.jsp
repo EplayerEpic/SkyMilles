@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuCliente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de clientes</h1><span class="count">${fn:length(clientes)} ${fn:length(clientes) == 1 ? 'cliente' : 'clientes'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -42,7 +43,7 @@
     <tbody>
       <c:forEach var="cliente" items="${clientes}">
         <tr>
-          <td><span class="chip">${cliente.cliCodigo}</span></td>
+          <td><span class="chip">${cliente.cliCodigo}</span><c:if test="${inativos[cliente.cliCodigo]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${cliente.cliNome}</td>
           <td>${cliente.cliEndereco}</td>
           <td>${cliente.cliCPF}</td>

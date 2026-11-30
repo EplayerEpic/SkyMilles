@@ -124,3 +124,13 @@ th.seta,td.seta{padding:0;width:40px;text-align:center}
 td.seta svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){tbody tr{transition:none}}
 .vazio-lista{text-align:center;color:var(--ink-soft);padding:40px 16px}
+
+/* ===== Filtro de situação (ativos / inativos / todos) ===== */
+.filtro-status{display:flex;gap:8px;margin:0 0 16px;flex:none}
+.filtro-status a{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.35);
+  color:var(--ink-soft);font-weight:600;font-size:.88rem;text-decoration:none;transition:background .15s,color .15s}
+.filtro-status a:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.filtro-status a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge-inativo{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(180,87,74,.14);
+  color:var(--warm);font-size:.72rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.filtro-status a{transition:none}}

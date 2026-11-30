@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Cidade;
 import br.com.webplanet.daos.Hotel;
 import br.com.webplanet.modelo.CidadeModelo;
@@ -55,11 +56,10 @@ public class HotelControle {
     }
 
     @RequestMapping(value = "/listarTodosHotel", method = RequestMethod.GET)
-    public ModelAndView listarTodosHotel() {
-        HotelModelo hotM = new HotelModelo();
-        ArrayList<Hotel> listaH = hotM.consultarHoteis();
+    public ModelAndView listarTodosHotel(@RequestParam(value = "status", required = false) String status) {
+        HotelModelo m = new HotelModelo();
         ModelAndView mv = new ModelAndView("listarTodosHotel");
-        mv.addObject("hoteis", listaH);
+        StatusUtils.aplicar(mv, "hoteis", status, m::consultarHoteis, m::consultarHoteisInativos, Hotel::getCodHotel);
         return mv;
     }
 
@@ -117,12 +117,14 @@ public class HotelControle {
     }
 
     @RequestMapping(value = "/alterarHotel", method = RequestMethod.GET)
-    public String alterarHotel() {
+    public String alterarHotel(Model modelo) {
+        modelo.addAttribute("webConsultarHoteis", paraAlterarHotel());
         return "alterarHotel";
     }
 
     @RequestMapping(value = "/alterarHotel", method = RequestMethod.POST)
     public String alterarHotel(@ModelAttribute("hotel") Hotel h, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarHoteis", paraAlterarHotel());
         if (bindingResult.hasErrors()) {
             return "alterarHotel";
         }
@@ -178,5 +180,12 @@ public class HotelControle {
             }
         }
         return "removerHotel";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarHotel() {
+        HotelModelo m = new HotelModelo();
+        return StatusUtils.mapaSelect(m::consultarHoteis, m::consultarHoteisInativos, Hotel::getCodHotel,
+                x -> x.getLocal());
     }
 }

@@ -174,6 +174,23 @@ public class UsuarioModelo {
         }
     }
 
+    /**
+     * Botão "apagar todos os usuários". Como não existe DELETE no sistema (o banco
+     * bloqueia por trigger), desativa todos os usuários ativos (status = 0).
+     * Dá para reativar um a um na tela Alterar Usuário.
+     * Retorna quantos foram desativados, ou -1 em caso de erro.
+     */
+    public int desativarTodosUsuarios() {
+        try {
+            Connection conn = new ConexaoMySQLSky().conectar();
+            PreparedStatement stm = conn.prepareStatement("UPDATE usuario SET status = 0 WHERE status = 1");
+            return stm.executeUpdate();
+        } catch (SQLException ex) {
+            System.out.println(ex);
+            return -1;
+        }
+    }
+
     public static void main(String[] args) {
 
         UsuarioModelo uc = new UsuarioModelo();

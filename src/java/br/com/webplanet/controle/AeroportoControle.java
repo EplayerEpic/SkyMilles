@@ -1,5 +1,7 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Aeroporto;
 import br.com.webplanet.daos.Cidade;
 import br.com.webplanet.modelo.AeroportoModelo;
@@ -59,11 +61,10 @@ public class AeroportoControle {
     }
 
     @RequestMapping(value = "/listarTodasAero", method = RequestMethod.GET)
-    public ModelAndView listarTodasAero() {
-        AeroportoModelo aM = new AeroportoModelo();
-        ArrayList<Aeroporto> listaA = aM.consultarAeroportos();
+    public ModelAndView listarTodasAero(@RequestParam(value = "status", required = false) String status) {
+        AeroportoModelo m = new AeroportoModelo();
         ModelAndView mv = new ModelAndView("listarTodasAero");
-        mv.addObject("aeroportos", listaA);
+        StatusUtils.aplicar(mv, "aeroportos", status, m::consultarAeroportos, m::consultarAeroportosInativos, Aeroporto::getCodAeroporto);
         return mv;
     }
 
@@ -123,12 +124,14 @@ public class AeroportoControle {
     }
 
     @RequestMapping(value = "/AlterarAeroporto", method = RequestMethod.GET)
-    public String alterarAeroporto() {
+    public String alterarAeroporto(Model modelo) {
+        modelo.addAttribute("webConsultarAeroportos", paraAlterarAeroporto());
         return "AlterarAeroporto";
     }
 
     @RequestMapping(value = "/AlterarAeroporto", method = RequestMethod.POST)
     public String alterarAeroporto(@ModelAttribute("aeroporto") Aeroporto a, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarAeroportos", paraAlterarAeroporto());
         if (bindingResult.hasErrors()) {
             return "AlterarAeroporto";
         }
@@ -181,5 +184,12 @@ public class AeroportoControle {
             }
         }
         return "removerAeroporto";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarAeroporto() {
+        AeroportoModelo m = new AeroportoModelo();
+        return StatusUtils.mapaSelect(m::consultarAeroportos, m::consultarAeroportosInativos, Aeroporto::getCodAeroporto,
+                x -> x.getNomeAero());
     }
 }

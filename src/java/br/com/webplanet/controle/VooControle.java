@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Aeroporto;
 import br.com.webplanet.daos.Voo;
 import br.com.webplanet.modelo.AeroportoModelo;
@@ -56,11 +57,10 @@ public class VooControle {
     }
 
     @RequestMapping(value = "/listarVoos", method = RequestMethod.GET)
-    public ModelAndView listarVoos() {
-        VooModelo vM = new VooModelo();
-        ArrayList<Voo> listaV = vM.consultarVoos();
+    public ModelAndView listarVoos(@RequestParam(value = "status", required = false) String status) {
+        VooModelo m = new VooModelo();
         ModelAndView mv = new ModelAndView("listarTodosVoos");
-        mv.addObject("voos", listaV);
+        StatusUtils.aplicar(mv, "voos", status, m::consultarVoos, m::consultarVoosInativos, Voo::getCodVoo);
         return mv;
     }
 
@@ -122,12 +122,14 @@ public class VooControle {
     }
 
     @RequestMapping(value = "/alterarVoo", method = RequestMethod.GET)
-    public String alterarVoo() {
+    public String alterarVoo(Model modelo) {
+        modelo.addAttribute("webConsultarVoos", paraAlterarVoo());
         return "alterarVoo";
     }
 
     @RequestMapping(value = "/alterarVoo", method = RequestMethod.POST)
     public String alterarVoo(@ModelAttribute("voo") Voo v, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarVoos", paraAlterarVoo());
         if (bindingResult.hasErrors()) {
             return "alterarVoo";
         }
@@ -186,5 +188,12 @@ public class VooControle {
             }
         }
         return "removerVoo";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarVoo() {
+        VooModelo m = new VooModelo();
+        return StatusUtils.mapaSelect(m::consultarVoos, m::consultarVoosInativos, Voo::getCodVoo,
+                x -> "Voo " + x.getCodVoo() + " - " + x.getNumVoo());
     }
 }

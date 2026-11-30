@@ -110,7 +110,7 @@ public class AeroportoModelo {
         try {
             Connection conn = new ConexaoMySQLSky().conectar();
 
-            String sql = "UPDATE aeroporto SET nome_aeroporto=?, cod_cidade=? WHERE cod_aeroporto=?";
+            String sql = "UPDATE aeroporto SET nome_aeroporto=?, cod_cidade=?, status=1 WHERE cod_aeroporto=?";
             PreparedStatement stm = conn.prepareStatement(sql);
 
             stm.setString(1, a.getNomeAero());

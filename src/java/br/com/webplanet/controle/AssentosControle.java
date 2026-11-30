@@ -1,5 +1,7 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import br.com.webplanet.daos.Aeroporto;
 import br.com.webplanet.daos.Assentos;
 import br.com.webplanet.daos.Voo;
@@ -76,11 +78,10 @@ public class AssentosControle {
     }
 
     @RequestMapping(value = "/listarTodosAssentos", method = RequestMethod.GET)
-    public ModelAndView listarTodosAssentos() {
-        AssentosModelo assM = new AssentosModelo();
-        ArrayList<Assentos> listaA = assM.consultarAssentos();
+    public ModelAndView listarTodosAssentos(@RequestParam(value = "status", required = false) String status) {
+        AssentosModelo m = new AssentosModelo();
         ModelAndView mv = new ModelAndView("listarTodosAssentos");
-        mv.addObject("assentos", listaA);
+        StatusUtils.aplicar(mv, "assentos", status, m::consultarAssentos, m::consultarAssentosInativo, Assentos::getCodAssento);
         return mv;
     }
 
@@ -142,12 +143,14 @@ public class AssentosControle {
     }
 
     @RequestMapping(value = "/alterarAssento", method = RequestMethod.GET)
-    public String alterarAssento() {
+    public String alterarAssento(Model modelo) {
+        modelo.addAttribute("webConsultarAssentos", paraAlterarAssentos());
         return "alterarAssento";
     }
 
     @RequestMapping(value = "/alterarAssento", method = RequestMethod.POST)
     public String alterarAssento(@ModelAttribute("assento") Assentos a, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarAssentos", paraAlterarAssentos());
         if (bindingResult.hasErrors()) {
             return "alterarAssento";
         }
@@ -207,5 +210,12 @@ public class AssentosControle {
             }
         }
         return "removerAssento";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarAssentos() {
+        AssentosModelo m = new AssentosModelo();
+        return StatusUtils.mapaSelect(m::consultarAssentos, m::consultarAssentosInativo, Assentos::getCodAssento,
+                x -> "Assento " + x.getCodAssento() + " - " + x.getClasse());
     }
 }

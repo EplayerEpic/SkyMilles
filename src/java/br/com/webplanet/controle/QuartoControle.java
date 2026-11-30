@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Hotel;
 import br.com.webplanet.daos.Quarto;
 import br.com.webplanet.modelo.HotelModelo;
@@ -55,11 +56,10 @@ public class QuartoControle {
     }
 
     @RequestMapping(value = "/listarQuartos", method = RequestMethod.GET)
-    public ModelAndView listarQuartos() {
-        QuartoModelo qM = new QuartoModelo();
-        ArrayList<Quarto> listaQ = qM.consultarQuartos();
+    public ModelAndView listarQuartos(@RequestParam(value = "status", required = false) String status) {
+        QuartoModelo m = new QuartoModelo();
         ModelAndView mv = new ModelAndView("listarTodosQuartos");
-        mv.addObject("quartos", listaQ);
+        StatusUtils.aplicar(mv, "quartos", status, m::consultarQuartos, m::consultarQuartosInativos, Quarto::getCodQuarto);
         return mv;
     }
 
@@ -119,12 +119,14 @@ public class QuartoControle {
     }
 
     @RequestMapping(value = "/alterarQuarto", method = RequestMethod.GET)
-    public String alterarQuarto() {
+    public String alterarQuarto(Model modelo) {
+        modelo.addAttribute("webConsultarQuartos", paraAlterarQuarto());
         return "alterarQuarto";
     }
 
     @RequestMapping(value = "/alterarQuarto", method = RequestMethod.POST)
     public String alterarQuarto(@ModelAttribute("quarto") Quarto q, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarQuartos", paraAlterarQuarto());
         if (bindingResult.hasErrors()) {
             return "alterarQuarto";
         }
@@ -182,5 +184,12 @@ public class QuartoControle {
             }
         }
         return "removerQuarto";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarQuarto() {
+        QuartoModelo m = new QuartoModelo();
+        return StatusUtils.mapaSelect(m::consultarQuartos, m::consultarQuartosInativos, Quarto::getCodQuarto,
+                x -> "Quarto " + x.getCodQuarto() + " - " + x.getLocalSaida() + " > " + x.getLocalChegada());
     }
 }

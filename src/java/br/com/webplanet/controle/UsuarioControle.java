@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Clientes;
 import br.com.webplanet.daos.Usuario;
 import br.com.webplanet.modelo.ClientesModelo;
@@ -55,11 +56,10 @@ public class UsuarioControle {
     }
 
     @RequestMapping(value = "/listarTodosUsuario", method = RequestMethod.GET)
-    public ModelAndView listarTodosUsuario() {
-        UsuarioModelo usuM = new UsuarioModelo();
-        ArrayList<Usuario> listaU = usuM.consultarUsuarios();
+    public ModelAndView listarTodosUsuario(@RequestParam(value = "status", required = false) String status) {
+        UsuarioModelo m = new UsuarioModelo();
         ModelAndView mv = new ModelAndView("listarTodosUsuario");
-        mv.addObject("usuarios", listaU);
+        StatusUtils.aplicar(mv, "usuarios", status, m::consultarUsuarios, m::consultarUsuariosInativos, Usuario::getUsuCodigo);
         return mv;
     }
 
@@ -114,7 +114,8 @@ public class UsuarioControle {
     }
 
     @RequestMapping(value = "/alterarUsuario", method = RequestMethod.GET)
-    public String alterarUsuario() {
+    public String alterarUsuario(Model modelo) {
+        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
         return "alterarUsuario";
     }
 
@@ -122,6 +123,7 @@ public class UsuarioControle {
 public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
                              BindingResult bindingResult,
                              Model modelo) {
+        modelo.addAttribute("webConsultarUsuarios", paraAlterarUsuario());
 
     UsuarioModelo usuM = new UsuarioModelo();
 
@@ -198,5 +200,39 @@ public String alterarUsuario(@ModelAttribute("usuario") Usuario u,
             }
         }
         return "removerUsuario";
+    }
+
+    /**
+     * Botão "Apagar todos os usuários". O banco bloqueia DELETE (trigger), então
+     * o padrão do sistema é desativar: todos os usuários ativos recebem status = 0
+     * e podem ser reativados um a um em Alterar Usuário.
+     * Exige digitar APAGAR para confirmar (além do confirm() do navegador).
+     */
+    @org.springframework.web.bind.annotation.PostMapping("/removerTodosUsuarios")
+    public String removerTodosUsuarios(
+            @RequestParam(value = "confirmacao", required = false) String confirmacao,
+            Model modelo) {
+        if (confirmacao == null || !"APAGAR".equalsIgnoreCase(confirmacao.trim())) {
+            modelo.addAttribute("erro", "Confirmação inválida. Digite APAGAR para desativar todos os usuários.");
+        } else {
+            int total = new UsuarioModelo().desativarTodosUsuarios();
+            if (total < 0) {
+                modelo.addAttribute("erro", "Não foi possível desativar os usuários. Veja o log do servidor.");
+            } else if (total == 0) {
+                modelo.addAttribute("erro", "Não há usuários ativos para desativar.");
+            } else {
+                modelo.addAttribute("aviso", total + (total == 1 ? " usuário foi desativado" : " usuários foram desativados")
+                        + " (status = 0). Nada é deletado de verdade: para reativar, use Alterar Usuário.");
+            }
+        }
+        modelo.addAttribute("webConsultarUsuarios", consultarUsuariosMap());   // atualiza o select
+        return "removerUsuario";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarUsuario() {
+        UsuarioModelo m = new UsuarioModelo();
+        return StatusUtils.mapaSelect(m::consultarUsuarios, m::consultarUsuariosInativos, Usuario::getUsuCodigo,
+                x -> "Usuário " + x.getUsuCodigo() + " - " + x.getUsuLogin());
     }
 }

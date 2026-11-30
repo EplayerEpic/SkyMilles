@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuQuarto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de quartos</h1><span class="count">${fn:length(quartos)} ${fn:length(quartos) == 1 ? 'quarto' : 'quartos'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -43,7 +44,7 @@
     <tbody>
       <c:forEach var="quarto" items="${quartos}">
         <tr>
-          <td><span class="chip">${quarto.codQuarto}</span></td>
+          <td><span class="chip">${quarto.codQuarto}</span><c:if test="${inativos[quarto.codQuarto]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td class="num"><fmt:formatNumber value="${quarto.valorReserva}" type="currency"/></td>
           <td>${quarto.localSaida}</td>
           <td class="seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></td>

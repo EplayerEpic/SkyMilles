@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuHotel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de hotéis</h1><span class="count">${fn:length(hoteis)} ${fn:length(hoteis) == 1 ? 'hotel' : 'hotéis'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -42,7 +43,7 @@
     <tbody>
       <c:forEach var="hotel" items="${hoteis}">
         <tr>
-          <td><span class="chip">${hotel.codHotel}</span></td>
+          <td><span class="chip">${hotel.codHotel}</span><c:if test="${inativos[hotel.codHotel]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${hotel.CNPJ}</td>
           <td>${hotel.local}</td>
           <td>${hotel.endereco}</td>

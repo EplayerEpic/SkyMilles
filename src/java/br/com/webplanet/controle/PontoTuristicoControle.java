@@ -1,5 +1,6 @@
 package br.com.webplanet.controle;
 
+import br.com.webplanet.utils.StatusUtils;
 import br.com.webplanet.daos.Cidade;
 import br.com.webplanet.daos.PontoTuristico;
 import br.com.webplanet.modelo.CidadeModelo;
@@ -55,11 +56,10 @@ public class PontoTuristicoControle {
     }
 
     @RequestMapping(value = "/listarPontos", method = RequestMethod.GET)
-    public ModelAndView listarPontos() {
-        PontoTuristicoModelo ptM = new PontoTuristicoModelo();
-        ArrayList<PontoTuristico> listaP = ptM.consultarPontos();
+    public ModelAndView listarPontos(@RequestParam(value = "status", required = false) String status) {
+        PontoTuristicoModelo m = new PontoTuristicoModelo();
         ModelAndView mv = new ModelAndView("listarTodosPontos");
-        mv.addObject("pontos", listaP);
+        StatusUtils.aplicar(mv, "pontos", status, m::consultarPontos, m::consultarPontosInativos, PontoTuristico::getCodPonto);
         return mv;
     }
 
@@ -114,12 +114,14 @@ public class PontoTuristicoControle {
     }
 
     @RequestMapping(value = "/alterarPonto", method = RequestMethod.GET)
-    public String alterarPonto() {
+    public String alterarPonto(Model modelo) {
+        modelo.addAttribute("webConsultarPontos", paraAlterarPontoTuristico());
         return "alterarPonto";
     }
 
     @RequestMapping(value = "/alterarPonto", method = RequestMethod.POST)
     public String alterarPonto(@ModelAttribute("ponto") PontoTuristico p, BindingResult bindingResult, Model modelo) {
+        modelo.addAttribute("webConsultarPontos", paraAlterarPontoTuristico());
         if (bindingResult.hasErrors()) {
             return "alterarPonto";
         }
@@ -174,5 +176,12 @@ public class PontoTuristicoControle {
             }
         }
         return "removerPonto";
+    }
+
+    /** Dropdown da tela de alterar: ativos + inativos (status 0), para poder reativar salvando. */
+    private Map<Integer, String> paraAlterarPontoTuristico() {
+        PontoTuristicoModelo m = new PontoTuristicoModelo();
+        return StatusUtils.mapaSelect(m::consultarPontos, m::consultarPontosInativos, PontoTuristico::getCodPonto,
+                x -> "Ponto " + x.getCodPonto() + " - " + x.getDescricao());
     }
 }

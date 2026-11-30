@@ -24,13 +24,14 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuVoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de voos</h1><span class="count">${fn:length(voos)} ${fn:length(voos) == 1 ? 'voo' : 'voos'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead><tr><th>Código</th><th>Número</th><th>Avião</th><th>Companhia</th><th>Partida</th><th>Chegada</th><th>Aeroporto de partida</th><th class="seta" aria-hidden="true"></th><th>Aeroporto de destino</th></tr></thead>
     <tbody>
       <c:forEach var="voo" items="${voos}">
         <tr>
-          <td><span class="chip">${voo.codVoo}</span></td>
+          <td><span class="chip">${voo.codVoo}</span><c:if test="${inativos[voo.codVoo]}"><span class="badge-inativo">inativo</span></c:if></td>
           <c:choose>
             <c:when test="${empty voo.numVoo}"><td class="num vazio">—</td></c:when>
             <c:otherwise><td class="num">${voo.numVoo}</td></c:otherwise>

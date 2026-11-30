@@ -26,6 +26,7 @@
 <main class="panel wide">
   <a class="back" href="${pageContext.request.contextPath}/menuCidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
   <header class="head"><h1 class="h1">Lista de cidades</h1><span class="count">${fn:length(cidades)} ${fn:length(cidades) == 1 ? 'cidade' : 'cidades'}</span></header>
+  <%@ include file="fragmentos/filtroStatus.jspf" %>
   <div class="tbl-wrap">
   <table>
     <thead>
@@ -39,7 +40,7 @@
     <tbody>
       <c:forEach var="cidade" items="${cidades}">
         <tr>
-          <td><span class="chip">${cidade.codCidade}</span></td>
+          <td><span class="chip">${cidade.codCidade}</span><c:if test="${inativos[cidade.codCidade]}"><span class="badge-inativo">inativo</span></c:if></td>
           <td>${cidade.nomeCidade}</td>
           <td>${cidade.estado}</td>
           <td>${cidade.ddd}</td>
